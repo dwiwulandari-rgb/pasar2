@@ -1,0 +1,607 @@
+import React, { useState, useEffect } from 'react';
+import { BookOpen, Users, ShoppingCart, Activity, Volume2, CheckCircle, ArrowRight, ArrowLeft, Star, Home, Brain, HelpCircle } from 'lucide-react';
+
+const LessonApp = () => {
+  const [activeTab, setActiveTab] = useState('home');
+  const [speechSynthesisSupported, setSpeechSynthesisSupported] = useState(false);
+
+  useEffect(() => {
+    if ('speechSynthesis' in window) {
+      setSpeechSynthesisSupported(true);
+    }
+  }, []);
+
+  const handleSpeak = (text) => {
+    if (speechSynthesisSupported) {
+      window.speechSynthesis.cancel(); // Stop previous
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'id-ID';
+      utterance.rate = 1; 
+      window.speechSynthesis.speak(utterance);
+    } else {
+      alert("Maaf, browser Anda tidak mendukung fitur suara.");
+    }
+  };
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'home': return <HomeView changeTab={setActiveTab} />;
+      case 'assessment': return <AssessmentView />;
+      case 'meeting1': return <Meeting1View speak={handleSpeak} />;
+      case 'meeting2': return <Meeting2View speak={handleSpeak} />;
+      default: return <HomeView changeTab={setActiveTab} />;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+      {/* Navigation Bar */}
+      <nav className="bg-indigo-600 text-white shadow-lg sticky top-0 z-50">
+        <div className="max-w-5xl mx-auto px-4">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-2 font-bold text-xl">
+              <BookOpen className="h-6 w-6" />
+              <span className="hidden md:block">IPS Kelas 8: Harga & Pasar</span>
+              <span className="md:hidden">IPS Kls 8</span>
+            </div>
+            <div className="flex space-x-1 md:space-x-4">
+              <NavButton icon={<Home size={18} />} label="Beranda" active={activeTab === 'home'} onClick={() => setActiveTab('home')} />
+              <NavButton icon={<Activity size={18} />} label="Asesmen Awal" active={activeTab === 'assessment'} onClick={() => setActiveTab('assessment')} />
+              <NavButton icon={<ShoppingCart size={18} />} label="Pertemuan 1" active={activeTab === 'meeting1'} onClick={() => setActiveTab('meeting1')} />
+              <NavButton icon={<Users size={18} />} label="Pertemuan 2" active={activeTab === 'meeting2'} onClick={() => setActiveTab('meeting2')} />
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <main className="max-w-5xl mx-auto p-4 md:p-6 mb-20">
+        {renderContent()}
+      </main>
+    </div>
+  );
+};
+
+const NavButton = ({ icon, label, active, onClick }) => (
+  <button
+    onClick={onClick}
+    className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+      active ? 'bg-indigo-800 text-white shadow-inner' : 'hover:bg-indigo-500 text-indigo-100'
+    }`}
+  >
+    {icon}
+    <span className="hidden md:inline">{label}</span>
+  </button>
+);
+
+// --- VIEWS ---
+
+const HomeView = ({ changeTab }) => (
+  <div className="space-y-8 animate-fade-in">
+    <header className="text-center py-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-3xl text-white shadow-xl">
+      <h1 className="text-4xl md:text-5xl font-extrabold mb-4">Harga dan Pasar</h1>
+      <p className="text-xl opacity-90 mb-8">Modul Ajar Digital IPS Terpadu Kelas 8</p>
+      <button 
+        onClick={() => changeTab('assessment')}
+        className="bg-white text-indigo-600 px-8 py-3 rounded-full font-bold shadow-lg hover:bg-yellow-100 transform hover:scale-105 transition-all flex items-center mx-auto"
+      >
+        <Activity className="mr-2" /> Mulai Asesmen Awal
+      </button>
+    </header>
+
+    <div className="grid md:grid-cols-2 gap-6">
+      <div className="bg-white p-6 rounded-2xl shadow-md border-l-4 border-blue-500 hover:shadow-lg transition">
+        <h3 className="text-2xl font-bold text-blue-600 mb-2">Pertemuan 1</h3>
+        <p className="text-gray-600 mb-4">Membahas konsep dasar Pasar (Konkret & Abstrak) serta definisi dan fungsi Harga.</p>
+        <ul className="text-sm text-gray-500 space-y-2 mb-4">
+          <li className="flex items-center"><CheckCircle size={14} className="mr-2 text-green-500"/> Definisi Pasar & Harga</li>
+          <li className="flex items-center"><CheckCircle size={14} className="mr-2 text-green-500"/> Jenis-jenis Pasar</li>
+          <li className="flex items-center"><CheckCircle size={14} className="mr-2 text-green-500"/> Fungsi Pasar</li>
+        </ul>
+        <button onClick={() => changeTab('meeting1')} className="text-blue-600 font-semibold hover:underline">Buka Materi &rarr;</button>
+      </div>
+
+      <div className="bg-white p-6 rounded-2xl shadow-md border-l-4 border-pink-500 hover:shadow-lg transition">
+        <h3 className="text-2xl font-bold text-pink-600 mb-2">Pertemuan 2</h3>
+        <p className="text-gray-600 mb-4">Menganalisis peran harga dalam keputusan jual beli (Permintaan & Penawaran).</p>
+        <ul className="text-sm text-gray-500 space-y-2 mb-4">
+          <li className="flex items-center"><CheckCircle size={14} className="mr-2 text-green-500"/> Permintaan (Demand)</li>
+          <li className="flex items-center"><CheckCircle size={14} className="mr-2 text-green-500"/> Penawaran (Supply)</li>
+          <li className="flex items-center"><CheckCircle size={14} className="mr-2 text-green-500"/> Harga Keseimbangan</li>
+        </ul>
+        <button onClick={() => changeTab('meeting2')} className="text-pink-600 font-semibold hover:underline">Buka Materi &rarr;</button>
+      </div>
+    </div>
+
+    <div className="bg-yellow-50 p-6 rounded-xl border border-yellow-200">
+      <h4 className="font-bold text-yellow-800 flex items-center mb-2"><Brain className="mr-2"/> Info Guru</h4>
+      <p className="text-sm text-yellow-700">
+        Aplikasi ini dilengkapi fitur <strong>Text-to-Speech</strong>. Gunakan tombol speaker di setiap slide materi untuk membantu siswa auditori mendengarkan penjelasan. Pastikan volume perangkat aktif.
+      </p>
+    </div>
+  </div>
+);
+
+const AssessmentView = () => {
+  const [answers, setAnswers] = useState({});
+  const [showResult, setShowResult] = useState(false);
+  const [score, setScore] = useState(0);
+
+  const questions = [
+    { id: 1, q: "Tempat bertemunya penjual dan pembeli untuk melakukan transaksi disebut...", options: ["Sekolah", "Pasar", "Kantor", "Rumah Sakit"], key: "Pasar" },
+    { id: 2, q: "Nilai tukar suatu barang yang dinyatakan dengan uang adalah definisi dari...", options: ["Modal", "Laba", "Harga", "Rugi"], key: "Harga" },
+    { id: 3, q: "Pasar yang barangnya tidak tersedia secara fisik di lokasi (contoh: Tokopedia) disebut pasar...", options: ["Konkret", "Abstrak", "Tradisional", "Harian"], key: "Abstrak" },
+    { id: 4, q: "Jika harga barang naik, biasanya jumlah permintaan dari pembeli akan...", options: ["Naik", "Turun", "Tetap", "Hilang"], key: "Turun" },
+    { id: 5, q: "Tujuan utama produsen/penjual dalam kegiatan ekonomi adalah mencari...", options: ["Laba/Keuntungan", "Teman", "Kerugian", "Pujian"], key: "Laba/Keuntungan" },
+    { id: 6, q: "Salah satu fungsi pasar adalah memperkenalkan produk baru. Ini disebut fungsi...", options: ["Distribusi", "Pembentuk Harga", "Promosi", "Produksi"], key: "Promosi" },
+    { id: 7, q: "Siapa yang berperan dalam menentukan kesepakatan harga di pasar tradisional?", options: ["Pemerintah saja", "Penjual saja", "Pembeli saja", "Tawar menawar Penjual & Pembeli"], key: "Tawar menawar Penjual & Pembeli" },
+    { id: 8, q: "Sistem tukar menukar barang dengan barang sebelum adanya uang disebut...", options: ["Debit", "Kredit", "Barter", "Transfer"], key: "Barter" },
+    { id: 9, q: "Manakah yang BUKAN merupakan syarat terjadinya pasar?", options: ["Ada penjual", "Ada pembeli", "Ada gedung mewah", "Ada barang/jasa"], key: "Ada gedung mewah" },
+    { id: 10, q: "Peran pasar bagi pembangunan nasional adalah...", options: ["Menambah pengangguran", "Menambah pendapatan negara (Retribusi/Pajak)", "Membuat macet", "Menghabiskan uang"], key: "Menambah pendapatan negara (Retribusi/Pajak)" }
+  ];
+
+  const handleSelect = (qId, option) => {
+    setAnswers({ ...answers, [qId]: option });
+  };
+
+  const calculateScore = () => {
+    let s = 0;
+    questions.forEach(q => {
+      if (answers[q.id] === q.key) s += 10;
+    });
+    setScore(s);
+    setShowResult(true);
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-lg">
+      <h2 className="text-3xl font-bold text-indigo-700 mb-6 flex items-center">
+        <Activity className="mr-3" /> Asesmen Awal (Diagnostik)
+      </h2>
+      
+      {!showResult ? (
+        <div className="space-y-6">
+          <p className="bg-blue-50 p-4 rounded-lg text-blue-800 text-sm">
+            Kerjakan 10 soal berikut untuk mengetahui pemahaman awalmu tentang Harga dan Pasar.
+          </p>
+          {questions.map((q, idx) => (
+            <div key={q.id} className="border-b pb-4 last:border-0">
+              <p className="font-semibold text-lg mb-3">{idx + 1}. {q.q}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {q.options.map(opt => (
+                  <button
+                    key={opt}
+                    onClick={() => handleSelect(q.id, opt)}
+                    className={`text-left px-4 py-3 rounded-lg border transition-all ${
+                      answers[q.id] === opt 
+                      ? 'bg-indigo-600 text-white border-indigo-600' 
+                      : 'hover:bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <button 
+            onClick={calculateScore}
+            disabled={Object.keys(answers).length < 10}
+            className="w-full bg-green-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed mt-4"
+          >
+            Lihat Hasil Saya
+          </button>
+        </div>
+      ) : (
+        <div className="text-center py-10 animate-fade-in">
+          <div className="inline-block p-6 rounded-full bg-indigo-100 mb-4">
+            <Star className="h-16 w-16 text-indigo-600" />
+          </div>
+          <h3 className="text-2xl font-bold mb-2">Nilai Kamu:</h3>
+          <p className="text-6xl font-extrabold text-indigo-600 mb-4">{score}</p>
+          <p className="text-gray-600 mb-8">
+            {score >= 80 ? "Hebat! Kamu sudah paham konsep dasar." : "Tetap semangat! Mari kita pelajari materinya bersama."}
+          </p>
+          <button 
+            onClick={() => { setShowResult(false); setAnswers({}); setScore(0); }}
+            className="text-indigo-600 font-semibold hover:underline"
+          >
+            Ulangi Tes
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const Meeting1View = ({ speak }) => {
+  const [slide, setSlide] = useState(0);
+
+  const slides = [
+    {
+      title: "Aturan Kelas & Tujuan",
+      type: "intro",
+      content: (
+        <div className="text-center space-y-6">
+          <h3 className="text-2xl font-bold text-gray-800">Kesepakatan Kelas 🤝</h3>
+          <div className="grid grid-cols-2 gap-4 text-left max-w-lg mx-auto">
+            <div className="bg-red-50 p-4 rounded-lg"><span className="font-bold text-red-600">👀 Mata:</span> Fokus melihat materi.</div>
+            <div className="bg-blue-50 p-4 rounded-lg"><span className="font-bold text-blue-600">👂 Telinga:</span> Mendengarkan penjelasan.</div>
+            <div className="bg-green-50 p-4 rounded-lg"><span className="font-bold text-green-600">✋ Tangan:</span> Angkat jika ingin bertanya.</div>
+            <div className="bg-yellow-50 p-4 rounded-lg"><span className="font-bold text-yellow-600">😊 Hati:</span> Belajar dengan gembira!</div>
+          </div>
+          <p className="text-gray-600 italic mt-4">Tujuan hari ini: Memahami apa itu Pasar dan Harga.</p>
+        </div>
+      ),
+      audioText: "Selamat datang di pertemuan pertama. Mari kita sepakati aturan kelas: Mata fokus, telinga mendengar, angkat tangan untuk bertanya, dan hati harus senang. Tujuan hari ini adalah memahami konsep Pasar dan Harga."
+    },
+    {
+      title: "Ice Breaking: Tebak Harga! 🧊",
+      type: "game",
+      content: (
+        <div className="text-center">
+          <p className="mb-6 text-lg">Coba bandingkan harga barang ini di tahun 1990 vs 2024!</p>
+          <div className="grid grid-cols-2 gap-8 mb-6">
+            <div className="bg-white p-4 border rounded-xl shadow-sm">
+              <div className="text-4xl mb-2">🍜</div>
+              <p className="font-bold">Bakso Semangkuk</p>
+              <div className="mt-2 text-sm text-gray-500">
+                1990: Rp 500 <br/>
+                2024: Rp 15.000
+              </div>
+            </div>
+            <div className="bg-white p-4 border rounded-xl shadow-sm">
+              <div className="text-4xl mb-2">⛽</div>
+              <p className="font-bold">Bensin 1 Liter</p>
+              <div className="mt-2 text-sm text-gray-500">
+                1990: Rp 550 <br/>
+                2024: Rp 10.000
+              </div>
+            </div>
+          </div>
+          <p className="font-medium text-indigo-700 bg-indigo-50 p-3 rounded-lg">Kenapa harganya berubah? Karena nilai uang dan kondisi pasar berubah!</p>
+        </div>
+      ),
+      audioText: "Mari kita main tebak harga. Lihat perbandingan harga bakso dan bensin tahun 90an dengan sekarang. Harganya naik drastis kan? Ini terjadi karena perubahan nilai uang dan kondisi pasar."
+    },
+    {
+      title: "Materi 1: Konsep Pasar",
+      type: "materi",
+      content: (
+        <div className="space-y-4">
+          <div className="bg-blue-50 p-4 rounded-xl border-l-4 border-blue-600">
+            <h4 className="font-bold text-lg mb-1">Definisi Pasar</h4>
+            <p>Bukan hanya tempat fisik! Pasar adalah <strong>mekanisme/sistem</strong> bertemunya permintaan (pembeli) dan penawaran (penjual) untuk melakukan transaksi.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="border p-4 rounded-lg hover:shadow-md transition">
+              <h5 className="font-bold text-indigo-600 border-b pb-2 mb-2">1. Pasar Konkret (Nyata)</h5>
+              <p className="text-sm text-gray-600">Barang ada di tempat, penjual & pembeli bertemu fisik.</p>
+              <p className="text-xs mt-2 bg-gray-100 p-1 rounded inline-block">Contoh: Pasar Tanah Abang, Kantin Sekolah.</p>
+            </div>
+            <div className="border p-4 rounded-lg hover:shadow-md transition">
+              <h5 className="font-bold text-purple-600 border-b pb-2 mb-2">2. Pasar Abstrak (Tidak Nyata)</h5>
+              <p className="text-sm text-gray-600">Transaksi tidak harus tatap muka, barang berdasarkan contoh/foto.</p>
+              <p className="text-xs mt-2 bg-gray-100 p-1 rounded inline-block">Contoh: Shopee, Tokopedia, GoFood.</p>
+            </div>
+          </div>
+        </div>
+      ),
+      audioText: "Pasar bukan hanya bangunan. Pasar adalah sistem pertemuan penjual dan pembeli. Ada Pasar Konkret yang nyata seperti kantin, dan Pasar Abstrak yang online seperti Shopee."
+    },
+    {
+      title: "Materi 2: Konsep Harga & Fungsi Pasar",
+      type: "materi",
+      content: (
+        <div className="space-y-4">
+           <div className="bg-green-50 p-4 rounded-xl border-l-4 border-green-600">
+            <h4 className="font-bold text-lg mb-1">Definisi Harga 🏷️</h4>
+            <p>Nilai tukar suatu barang atau jasa yang dinyatakan dalam bentuk <strong>uang</strong>.</p>
+          </div>
+          <h4 className="font-bold mt-4">Tiga Fungsi Utama Pasar:</h4>
+          <ul className="space-y-2">
+            <li className="flex items-start bg-white p-3 rounded shadow-sm border">
+              <span className="bg-indigo-100 text-indigo-800 font-bold px-2 rounded mr-3">1</span>
+              <div>
+                <strong>Fungsi Distribusi:</strong>
+                <p className="text-sm text-gray-600">Mendekatkan barang dari produsen ke konsumen.</p>
+              </div>
+            </li>
+            <li className="flex items-start bg-white p-3 rounded shadow-sm border">
+              <span className="bg-indigo-100 text-indigo-800 font-bold px-2 rounded mr-3">2</span>
+              <div>
+                <strong>Fungsi Pembentuk Harga:</strong>
+                <p className="text-sm text-gray-600">Terjadi kesepakatan harga lewat tawar-menawar.</p>
+              </div>
+            </li>
+            <li className="flex items-start bg-white p-3 rounded shadow-sm border">
+              <span className="bg-indigo-100 text-indigo-800 font-bold px-2 rounded mr-3">3</span>
+              <div>
+                <strong>Fungsi Promosi:</strong>
+                <p className="text-sm text-gray-600">Tempat memperkenalkan barang baru.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      ),
+      audioText: "Harga adalah nilai tukar barang dalam bentuk uang. Pasar punya tiga fungsi: Distribusi untuk menyalurkan barang, Pembentuk Harga lewat tawar menawar, dan Promosi untuk mengenalkan produk."
+    },
+    {
+      title: "Kuis Kilat Pertemuan 1 ⚡",
+      type: "quiz",
+      isQuiz: true,
+      question: "Manakah yang termasuk contoh Pasar Abstrak?",
+      options: ["Pasar Minggu", "Kantin Sekolah", "Aplikasi Belanja Online", "Supermarket"],
+      answer: "Aplikasi Belanja Online",
+      audioText: "Waktunya kuis. Manakah yang termasuk contoh Pasar Abstrak? Pilih jawaban yang benar."
+    },
+    {
+      title: "Refleksi",
+      type: "reflection",
+      content: (
+        <div className="bg-purple-50 p-6 rounded-xl text-center">
+          <h3 className="text-xl font-bold mb-4">Bagaimana perasaanmu belajar hari ini?</h3>
+          <div className="flex justify-center space-x-6 text-4xl mb-6">
+            <button className="hover:scale-125 transition">🤩</button>
+            <button className="hover:scale-125 transition">🤔</button>
+            <button className="hover:scale-125 transition">🤯</button>
+          </div>
+          <textarea className="w-full p-3 rounded-lg border focus:ring-2 focus:ring-purple-500" rows="3" placeholder="Tulis satu hal baru yang kamu pelajari hari ini..."></textarea>
+        </div>
+      ),
+      audioText: "Bagaimana perasaanmu belajar hari ini? Pilih emoji yang sesuai dan tuliskan satu hal baru yang kamu pelajari di kolom refleksi."
+    }
+  ];
+
+  return <SlideShow slides={slides} speak={speak} title="Pertemuan 1: Konsep Harga & Pasar" />;
+};
+
+const Meeting2View = ({ speak }) => {
+  const slides = [
+    {
+      title: "Ice Breaking: Lelang Barang! 🔨",
+      type: "game",
+      content: (
+        <div className="text-center p-4">
+          <div className="bg-yellow-100 p-6 rounded-full inline-block mb-4">
+            <span className="text-6xl">🖊️</span>
+          </div>
+          <h3 className="text-xl font-bold mb-2">Simulasi Lelang Pulpen Ajaib</h3>
+          <p className="mb-4">Guru hanya punya 1 pulpen. Siapa yang berani bayar paling mahal?</p>
+          <div className="bg-white p-4 rounded-lg border text-left text-sm space-y-2">
+            <p>1. Jika banyak yang mau beli, harga akan... <strong>NAIK 📈</strong></p>
+            <p>2. Jika tidak ada yang mau beli, harga akan... <strong>TURUN 📉</strong></p>
+          </div>
+        </div>
+      ),
+      audioText: "Kita mulai dengan simulasi lelang. Bayangkan saya punya satu pulpen ajaib. Jika banyak yang berebut, harga pasti naik. Jika sepi peminat, harga turun. Inilah hukum pasar."
+    },
+    {
+      title: "Peran Harga: Permintaan (Pembeli)",
+      type: "materi",
+      content: (
+        <div className="space-y-4">
+          <div className="flex items-center space-x-3 mb-4">
+            <div className="bg-blue-100 p-3 rounded-full"><Users className="text-blue-600"/></div>
+            <h3 className="text-xl font-bold text-blue-800">Sudut Pandang Pembeli (Demand)</h3>
+          </div>
+          <p>Prinsip Pembeli: Ingin barang bagus dengan harga <strong>MURAH</strong>.</p>
+          
+          <div className="bg-blue-50 p-4 rounded-xl border-l-4 border-blue-500 mt-4">
+            <h4 className="font-bold">Hukum Permintaan:</h4>
+            <ul className="mt-2 space-y-2">
+              <li className="flex justify-between items-center bg-white p-2 rounded px-4">
+                <span>Harga Naik ⬆️</span>
+                <span className="text-red-500 font-bold">Permintaan Turun ⬇️</span>
+              </li>
+              <li className="flex justify-between items-center bg-white p-2 rounded px-4">
+                <span>Harga Turun ⬇️</span>
+                <span className="text-green-500 font-bold">Permintaan Naik ⬆️</span>
+              </li>
+            </ul>
+            <p className="text-xs text-gray-500 mt-2 italic">Contoh: Saat diskon besar, mall jadi ramai pembeli.</p>
+          </div>
+        </div>
+      ),
+      audioText: "Mari lihat dari sudut pandang pembeli atau permintaan. Pembeli suka harga murah. Hukumnya: jika harga naik, pembeli berkurang. Jika harga turun atau diskon, pembeli bertambah."
+    },
+    {
+      title: "Peran Harga: Penawaran (Penjual)",
+      type: "materi",
+      content: (
+        <div className="space-y-4">
+          <div className="flex items-center space-x-3 mb-4">
+            <div className="bg-orange-100 p-3 rounded-full"><ShoppingCart className="text-orange-600"/></div>
+            <h3 className="text-xl font-bold text-orange-800">Sudut Pandang Penjual (Supply)</h3>
+          </div>
+          <p>Prinsip Penjual: Ingin mendapatkan <strong>KEUNTUNGAN</strong> sebesar-besarnya.</p>
+          
+          <div className="bg-orange-50 p-4 rounded-xl border-l-4 border-orange-500 mt-4">
+            <h4 className="font-bold">Hukum Penawaran:</h4>
+            <ul className="mt-2 space-y-2">
+              <li className="flex justify-between items-center bg-white p-2 rounded px-4">
+                <span>Harga Naik ⬆️</span>
+                <span className="text-green-500 font-bold">Stok Dijual Ditambah ⬆️</span>
+              </li>
+              <li className="flex justify-between items-center bg-white p-2 rounded px-4">
+                <span>Harga Turun ⬇️</span>
+                <span className="text-red-500 font-bold">Stok Dijual Dikurangi ⬇️</span>
+              </li>
+            </ul>
+            <p className="text-xs text-gray-500 mt-2 italic">Contoh: Saat harga cabai mahal, petani semangat menanam cabai.</p>
+          </div>
+        </div>
+      ),
+      audioText: "Sekarang sudut pandang penjual atau penawaran. Penjual ingin untung. Hukumnya: jika harga pasar naik, penjual semangat menambah stok barang agar untung banyak."
+    },
+    {
+      title: "Harga Keseimbangan (Equilibrium)",
+      type: "materi",
+      content: (
+        <div className="text-center space-y-6">
+          <h3 className="text-lg font-semibold">Apa itu Harga Keseimbangan?</h3>
+          <div className="flex justify-center items-center space-x-4">
+            <div className="bg-blue-100 p-4 rounded-lg w-1/3">
+              <p className="font-bold text-blue-800">Pembeli</p>
+              <p className="text-xs">"Mau Beli"</p>
+            </div>
+            <div className="text-2xl font-bold text-gray-400">🤝</div>
+            <div className="bg-orange-100 p-4 rounded-lg w-1/3">
+              <p className="font-bold text-orange-800">Penjual</p>
+              <p className="text-xs">"Mau Lepas"</p>
+            </div>
+          </div>
+          <div className="bg-gray-50 p-4 rounded-xl text-left text-sm">
+            <p>Harga Keseimbangan tercapai ketika jumlah barang yang diminta sama dengan jumlah barang yang ditawarkan pada harga tertentu. Tidak ada yang rugi, tidak ada kekurangan barang.</p>
+          </div>
+        </div>
+      ),
+      audioText: "Harga keseimbangan adalah titik temu. Saat pembeli ikhlas membayar dan penjual rela melepas barangnya. Terjadilah kesepakatan atau deal."
+    },
+    {
+      title: "Kuis Kasus 🕵️",
+      type: "quiz",
+      isQuiz: true,
+      question: "Menjelang lebaran, permintaan daging sapi sangat tinggi, sedangkan stok sapi terbatas. Apa yang akan terjadi pada harga daging?",
+      options: ["Harga akan Turun Drastis", "Harga akan Tetap", "Harga akan Naik", "Harga menjadi Gratis"],
+      answer: "Harga akan Naik",
+      audioText: "Kuis kasus: Menjelang lebaran, permintaan daging tinggi tapi stok terbatas. Apa yang terjadi pada harganya?"
+    },
+    {
+      title: "Refleksi Akhir",
+      type: "reflection",
+      content: (
+        <div className="space-y-4 text-center">
+          <h3 className="font-bold text-xl">Misi Selesai! 🎉</h3>
+          <p>Kamu sudah mempelajari peran harga bagi pembeli dan penjual.</p>
+          <div className="bg-white p-4 border rounded-xl">
+             <p className="mb-2 font-semibold">Tantangan Rumah:</p>
+             <p className="text-sm text-gray-600">Coba tanya ibumu, barang apa yang harganya sedang naik di pasar sekarang? Kira-kira kenapa ya?</p>
+          </div>
+        </div>
+      ),
+      audioText: "Selamat, misi selesai. Untuk tantangan di rumah, coba tanya orang tuamu barang apa yang sedang naik harganya dan diskusikan alasannya."
+    }
+  ];
+
+  return <SlideShow slides={slides} speak={speak} title="Pertemuan 2: Peran Harga Jual Beli" />;
+};
+
+
+// --- COMPONENTS ---
+
+const SlideShow = ({ slides, speak, title }) => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [quizAnswered, setQuizAnswered] = useState(false);
+  const [feedback, setFeedback] = useState("");
+
+  const content = slides[currentSlide];
+
+  useEffect(() => {
+    // Reset states when slide changes
+    setQuizAnswered(false);
+    setFeedback("");
+  }, [currentSlide]);
+
+  const nextSlide = () => {
+    if (currentSlide < slides.length - 1) setCurrentSlide(curr => curr + 1);
+  };
+
+  const prevSlide = () => {
+    if (currentSlide > 0) setCurrentSlide(curr => curr - 1);
+  };
+
+  const handleQuizAnswer = (selected) => {
+    if (quizAnswered) return;
+    setQuizAnswered(true);
+    if (selected === content.answer) {
+      setFeedback("correct");
+      speak("Jawaban kamu benar! Bagus sekali.");
+    } else {
+      setFeedback("wrong");
+      speak(`Kurang tepat. Jawaban yang benar adalah ${content.answer}`);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-2xl shadow-xl overflow-hidden min-h-[500px] flex flex-col">
+      {/* Header Slide */}
+      <div className="bg-indigo-50 p-4 border-b flex justify-between items-center">
+        <h2 className="font-bold text-indigo-800">{title}</h2>
+        <div className="text-sm text-gray-500">Slide {currentSlide + 1} / {slides.length}</div>
+      </div>
+
+      {/* Body Content */}
+      <div className="flex-grow p-6 md:p-10 flex flex-col justify-center">
+        <div className="flex justify-between items-start mb-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-800">{content.title}</h2>
+          <button 
+            onClick={() => speak(content.audioText)}
+            className="flex-shrink-0 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 px-3 py-2 rounded-full font-bold text-xs flex items-center transition-transform transform hover:scale-105 shadow-sm"
+            title="Bacakan teks"
+          >
+            <Volume2 size={16} className="mr-1" /> Suara
+          </button>
+        </div>
+
+        <div className="text-gray-700 text-lg leading-relaxed animate-fade-in">
+          {content.isQuiz ? (
+            <div className="space-y-4">
+              <p className="font-medium text-xl mb-4">{content.question}</p>
+              <div className="grid gap-3">
+                {content.options.map((opt, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => handleQuizAnswer(opt)}
+                    disabled={quizAnswered}
+                    className={`p-4 rounded-xl text-left border-2 font-medium transition-all ${
+                      quizAnswered && opt === content.answer 
+                        ? 'bg-green-100 border-green-500 text-green-800' 
+                        : quizAnswered && opt !== content.answer && feedback === 'wrong' // Highlight selected wrong answer logic omitted for simplicity, showing correct one
+                        ? 'opacity-50'
+                        : 'hover:bg-indigo-50 border-gray-200'
+                    }`}
+                  >
+                    {opt}
+                    {quizAnswered && opt === content.answer && <CheckCircle className="inline ml-2 h-5 w-5 text-green-600"/>}
+                  </button>
+                ))}
+              </div>
+              {feedback === 'correct' && <div className="p-3 bg-green-100 text-green-800 rounded-lg font-bold text-center">🎉 Benar! Hebat sekali.</div>}
+              {feedback === 'wrong' && <div className="p-3 bg-red-100 text-red-800 rounded-lg font-bold text-center">❌ Yah, kurang tepat. Coba lagi nanti!</div>}
+            </div>
+          ) : (
+            content.content
+          )}
+        </div>
+      </div>
+
+      {/* Footer Navigation */}
+      <div className="bg-gray-50 p-4 border-t flex justify-between items-center">
+        <button 
+          onClick={prevSlide} 
+          disabled={currentSlide === 0}
+          className="flex items-center px-4 py-2 rounded-lg font-semibold text-gray-600 hover:bg-gray-200 disabled:opacity-30 disabled:cursor-not-allowed"
+        >
+          <ArrowLeft className="mr-2 h-5 w-5" /> Sebelumnya
+        </button>
+        
+        <div className="flex space-x-2">
+            {slides.map((_, idx) => (
+                <div key={idx} className={`h-2 w-2 rounded-full ${idx === currentSlide ? 'bg-indigo-600' : 'bg-gray-300'}`} />
+            ))}
+        </div>
+
+        <button 
+          onClick={nextSlide} 
+          disabled={currentSlide === slides.length - 1}
+          className="flex items-center px-6 py-2 rounded-lg font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+        >
+          Selanjutnya <ArrowRight className="ml-2 h-5 w-5" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default LessonApp;
